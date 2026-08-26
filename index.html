@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<!-- saved from url=(0049)https://juego-isla-760356175419.us-east1.run.app/ -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Isla Final — Agentes Inteligentes en un Battle Royale</title>
+<link href="./index_files/css2" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg: #09090b;
+    --panel: #18181b;
+    --line: #27272a;
+    --muted: #a1a1aa;
+    --text: #f4f4f5;
+    --accent: #ffffff;
+    --accent-bg: #27272a;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    margin: 0;
+    padding: 32px 24px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 1200px; margin: 0 auto; }
+  h1 { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 8px; text-align: center; }
+  p.sub { color: var(--muted); margin: 0 auto 32px; font-size: 15px; text-align: center; max-width: 900px; line-height: 1.5; }
+  
+  .layout { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; justify-content: center; width: 100%; max-width: 1500px; margin: 0 auto; }
+  .game-col { width: min(640px, 100%); }
+  
+  .game-frame {
+    background: #000;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 25px -5px rgba(0,0,0,0.2);
+  }
+  .game-topbar {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+  #gameModeBadge {
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  canvas { display: block; width: 100%; height: auto; background: #000; }
+  
+  .panel-col { width: min(480px, 100%); display: flex; flex-direction: column; gap: 16px; }
+  
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 24px;
+    width: 100%;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+  }
+  .panel h3 {
+    margin: 0 0 20px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  
+  .fila { margin-bottom: 20px; }
+  label { font-size: 13px; font-weight: 500; color: var(--text); display: block; margin-bottom: 8px;}
+  
+  select, button, input { font-family: inherit; }
+  select, button {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 14px;
+    width: 100%;
+    font-size: 14px;
+    transition: all 0.2s ease;
+    appearance: none;
+  }
+  select:focus, button:focus {
+    outline: none;
+    border-color: #52525b;
+  }
+  button {
+    cursor: pointer;
+    margin-top: 8px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  button:hover:not(:disabled) { background: var(--accent-bg); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  
+  #btnPausar { border-color: var(--line); color: var(--text); }
+  input[type=range] { width: 72%; vertical-align: middle; accent-color: var(--accent); }
+  
+  .lbl-peso { display: inline-block; width: 20%; text-align: right; font-size: 13px; color: var(--text); }
+  
+  pre#panelPercepcion {
+    background: var(--bg);
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 12px;
+    white-space: pre-wrap;
+    max-height: 120px;
+    overflow: auto;
+    color: var(--muted);
+  }
+  
+  #hud { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 20px 0; }
+  .stat {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 8px;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+  .stat b { display: block; font-size: 16px; font-weight: 600; color: var(--text); margin-top: 6px; }
+  .stat small { color: var(--muted); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+  
+  #panelMeta, #panelAccion { font-size: 13px; color: var(--muted); margin: 8px 0; }
+  
+  table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+  th, td { border: 1px solid var(--line); padding: 8px; text-align: left; color: var(--muted); }
+  th { background: var(--bg); color: var(--text); font-weight: 500; }
+  tr.elegida { background: rgba(255, 255, 255, 0.05); font-weight: 500; color: var(--text); }
+  tr.elegida td { color: var(--text); }
+  
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 16px; justify-content: center; line-height: 1.6; }
+  .legend span { display: flex; align-items: center; gap: 6px; }
+  .legend span.sq { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+  
+  #benchmark-resultados { margin: 32px auto 0; max-width: 1020px; }
+  #benchmark-resultados table { max-width: 100%; }
+  
+  .pause-badge { color: var(--accent); font-weight: 600; }
+  .help-strip { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--muted); font-size: 13px; line-height: 1.5; text-align: left; }
+  .help-strip b { color: var(--text); font-weight: 500; }
+  
+  .intro-card { margin: 0 auto 32px; max-width: 1020px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; text-align: left; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .intro-card b { color: var(--text); font-weight: 500; }
+  
+  .simple-help { margin-top: 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .help-card { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px; text-align: center; font-size: 12px; color: var(--muted); }
+  .help-card strong { display: block; color: var(--text); font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+  
+  .select-note { margin-top: 8px; padding: 12px; background: var(--bg); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+  
+  .advanced { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 16px; }
+  .advanced summary { cursor: pointer; color: var(--text); font-size: 13px; font-weight: 500; }
+  
+  .utility-box { display: none; }
+  .utility-box.visible { display: block; }
+  .weight-row { display: flex; align-items: center; gap: 12px; margin: 12px 0; }
+  .weight-row label { flex: 1; margin: 0; font-size: 13px; font-weight: normal; }
+  .weight-row input { width: 60%; }
+  .weight-value { width: 36px; text-align: right; color: var(--text); font-size: 13px; font-weight: 500; }
+  
+  .status-mini { margin-top: 12px; padding: 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  .status-mini b { color: var(--text); font-weight: 500; }
+  
+  .vision-line { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
+  .vision-line input { flex: 1; }
+  .vision-line #lblRadio { font-weight: 600; color: var(--text); min-width: 20px; text-align: right; }
+  
+  .decision-card { margin-top: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--muted); font-size: 13px; line-height: 1.5; }
+  .decision-card strong { color: var(--text); font-weight: 500; }
+  .decision-tag { display: inline-block; padding: 4px 8px; border-radius: 6px; background: var(--panel); border: 1px solid var(--line); color: var(--text); margin-right: 8px; font-size: 11px; font-weight: 500; }
+  
+  .overlay { position: fixed; inset: 0; background: rgba(9, 9, 11, 0.85); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 24px; }
+  .overlay.hidden { display: none; }
+  
+  .result-card { width: min(440px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 32px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+  .result-icon { font-size: 48px; margin-bottom: 16px; }
+  .result-card h2 { margin: 0 0 8px; font-size: 24px; font-weight: 600; color: var(--text); }
+  .result-card p { margin: 0 auto 24px; color: var(--muted); line-height: 1.5; font-size: 15px; }
+  
+  .result-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+  .result-stat { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .result-stat small { display: block; color: var(--muted); font-size: 11px; font-weight: 500; text-transform: uppercase; }
+  .result-stat b { display: block; color: var(--text); font-size: 18px; font-weight: 600; margin-top: 4px; }
+  
+  .canvas-note { display: flex; justify-content: space-between; gap: 12px; padding: 12px 16px; background: var(--panel); border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+  .canvas-note b { color: var(--text); font-weight: 500; }
+  
+  .top-explain { max-width: 1020px; margin: 0 auto 32px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .step-card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; text-align: center; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .step-card b { display: block; color: var(--text); font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  
+  .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .mode-pill { border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 12px; font-size: 12px; color: var(--muted); }
+  .mode-pill b { color: var(--text); font-weight: 500; }
+  
+  .prof-controls { display: flex; gap: 12px; margin-top: 16px; }
+  .prof-controls button { flex: 1; }
+  
+  .teacher-panel { display: none; margin-top: 16px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  .teacher-panel.visible { display: block; }
+  .teacher-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .teach-card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .teach-card h4 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--text); }
+  .teach-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+  
+  .formula { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; font-size: 12px; margin-top: 12px; text-align: center; }
+  
+  .metric-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
+  .metric { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; text-align: center; }
+  .metric small { display: block; color: var(--muted); font-size: 10px; font-weight: 500; text-transform: uppercase; }
+  .metric b { display: block; color: var(--text); font-weight: 600; margin-top: 4px; font-size: 15px; }
+  
+  .event-log { margin-top: 16px; max-height: 160px; overflow: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+  .event-item { font-size: 12px; color: var(--muted); padding: 8px 0; border-bottom: 1px solid var(--line); line-height: 1.4; }
+  .event-item:last-child { border-bottom: 0; }
+  .event-item b { color: var(--text); font-weight: 500; }
+  
+  .benchmark-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
+  .benchmark-head { display: flex; justify-content: space-between; gap: 16px; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
+  .benchmark-head h3 { margin: 0; color: var(--text); font-size: 15px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+  .benchmark-head span { font-size: 12px; color: var(--muted); }
+  .bench-row { display: grid; grid-template-columns: 180px 1fr 100px 80px; gap: 16px; align-items: center; margin: 12px 0; }
+  .bench-name { font-size: 13px; color: var(--text); font-weight: 500; }
+  .bar-wrap { height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+  .bar { height: 100%; background: var(--text); border-radius: 99px; }
+  .bench-num { font-size: 12px; color: var(--text); text-align: right; font-weight: 500; }
+  .bench-tag { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .goal-badge { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--line); color: var(--text); font-size: 10px; font-weight: 500; }
+  
+  .speed-control { display: flex; flex-direction: column; gap: 8px; min-width: 150px; }
+  .speed-control label { font-weight: 500; }
+  .speed-control input { width: 100%; }
+  
+  .touch-controls { display: grid; justify-items: center; gap: 8px; margin-top: 16px; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .touch-row { display: flex; gap: 8px; }
+  .touch-btn { width: 64px; height: 52px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; transition: background 0.2s; }
+  .touch-btn:active { background: var(--line); }
+  .touch-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .touch-note { font-size: 12px; color: var(--muted); text-align: center; margin-top: 8px; }
+  
+  p, small, label, .description, .hint, .explanation, .decision, .status { white-space: normal !important; overflow-wrap: anywhere !important; line-height: 1.45 !important; }
+
+  @media(max-width: 768px) {
+    body { padding: 16px; }
+    .top-explain, .teacher-grid, .metric-row { grid-template-columns: 1fr; }
+    #hud { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .bench-row { grid-template-columns: 130px 1fr 70px 60px; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <h1>🏝️ Isla Final — Agentes Inteligentes en un Battle Royale</h1>
+  <p class="sub">Simulación de una isla: el agente observa, decide y se mueve. La zona segura se reduce y los enemigos causan daño.</p>
+  
+  <div class="intro-card"><b>Objetivo:</b> consigue <b>100 puntos de botín</b> o sobrevive hasta el tick 400. El primero que cumpla una condición gana. <b>Manual:</b> tú decides. <b>Agentes:</b> el programa decide por ti según distintas estrategias.</div>
+  
+  <div class="top-explain">
+    <div class="step-card"><b>👁 1. OBSERVA</b>Recibe información según su radio de visión.</div>
+    <div class="step-card"><b>🧠 2. DECIDE</b>Aplica reglas, memoria, metas o utilidad.</div>
+    <div class="step-card"><b>🏃 3. ACTÚA</b>Se mueve, recoge botín y enfrenta riesgos.</div>
+  </div>
+</div>
+
+<div class="layout">
+
+  <div class="game-col">
+    <div class="game-frame">
+      <div class="game-topbar"><span>MAPA DE LA ISLA</span><span id="gameModeBadge">🎮 TÚ — MANUAL</span></div>
+      <canvas id="canvas" width="640" height="480"></canvas>
+      <div class="canvas-note"><span><b>Objetivo:</b> 100 botín o llegar al tick 400</span><span id="canvasHint">observar → decidir → actuar</span></div>
+    </div>
+    <div class="touch-controls" id="touchControls">
+      <div class="touch-row"><button class="touch-btn" data-dir="ARRIBA">▲</button></div>
+      <div class="touch-row">
+        <button class="touch-btn" data-dir="IZQUIERDA">◀</button>
+        <button class="touch-btn" data-dir="ABAJO">▼</button>
+        <button class="touch-btn" data-dir="DERECHA">▶</button>
+      </div>
+      <div class="touch-note">Estos botones mueven al jugador cuando el modo es Manual. En celular reemplazan al teclado.</div>
+    </div>
+    <div id="hud">
+        <div class="stat"><small>Tick</small><b id="hudTick">143 / 400</b></div>
+        <div class="stat"><small>HP</small><b id="hudHp">100</b></div>
+        <div class="stat"><small>Botín</small><b id="hudLoot">0</b></div>
+        <div class="stat"><small>Radio</small><b id="hudRadio">5</b></div>
+        <div class="stat"><small>Estado</small><b id="hudEstado">▶ ACTIVO</b></div>
+      </div>
+    <div class="legend">
+      <span><span class="sq" style="background:#38bdf8"></span>Jugador/Agente</span>
+      <span><span class="sq" style="background:#ff3b3b"></span>Enemigo</span>
+      <span><span class="sq" style="background:#ffd700"></span>Botín</span>
+      <span><span class="sq" style="background:#00e5ff"></span>Recurso especial</span>
+      <span><span class="sq" style="background:#4b5563"></span>Obstáculo</span>
+      <span><span class="sq" style="background:rgba(138,43,226,0.5)"></span>Tormenta (daño)</span>
+      <span><span class="sq" style="border:2px solid #00ffea;background:transparent"></span>Meta del agente</span>
+    </div>
+    <div class="help-strip"><b>Cómo jugar:</b> en Manual usa ← ↑ ↓ →. En los otros modos, el agente decide automáticamente. El botín se recoge al pisarlo.</div>
+  </div>
+
+  <div class="panel-col">
+
+    <div class="panel">
+      <h3>🎮 ¿Qué quieres probar?</h3>
+      <div class="fila">
+        <label>1. Elige quién toma las decisiones</label>
+        <select id="selectorModo">
+          <option value="manual">🎮 Tú — Manual</option>
+          <option value="reflejo">🔴 Agente - Basado en Reflejo Simple</option>
+          <option value="modelo">🧠 Agente - Basado en Modelo</option>
+          <option value="objetivos">🎯 Agente - Basado en Metas</option>
+          <option value="utilidad">⚖️ Agente - Basado en Utilidades</option>
+        </select>
+        <div id="modoExplicacion" class="select-note">Tú controlas al jugador con las flechas.</div>
+      </div>
+      <div class="fila">
+        <label>2. Elige un reto (opcional)</label>
+        <select id="selectorReto">
+          <option value="ninguno">Sin reto — partida normal</option>
+          <option value="niebla">🌫️ Niebla — ve muy poco</option>
+          <option value="premioBarato">💰 Premio barato — recompensa pequeña cerca</option>
+          <option value="recursoDesperdiciado">💎 Recursos — hay botín valioso y peligro</option>
+          <option value="ultimaVida">❤️ Última vida — empiezas con 1 HP</option>
+          <option value="amnesia">🧠 Amnesia — pierde la memoria cada turno</option>
+        </select>
+        <div id="retoExplicacion" class="select-note">Sin reto: juega con las condiciones normales.</div>
+      </div>
+      <div class="fila vision-control">
+        <label>3. ¿Cuánto puede ver el agente?</label>
+        <div class="vision-line"><input type="range" id="radioVision" min="1" max="10" step="1" value="5"><span id="lblRadio">5</span><span> celdas</span></div>
+        <div class="select-note">Más radio = más información. <b>Niebla</b> fuerza visión de 1.</div>
+      </div>
+      <div class="fila speed-control">
+        <label>4. Velocidad del juego <span id="velocidadValor">3×</span></label>
+        <div class="vision-line"><input type="range" id="velocidad" min="1" max="5" step="1" value="3"><span id="velocidadTexto">Normal</span></div>
+        <div class="select-note">Lenta para explicar paso a paso · rápida para jugar o comparar.</div>
+      </div>
+      <div class="simple-help">
+        <div class="help-card"><strong>🔵 Jugador</strong>El agente que estamos estudiando.</div>
+        <div class="help-card"><strong>🟡 Botín</strong>Recompensa que aumenta tu puntuación.</div>
+        <div class="help-card"><strong>🟣 Tormenta</strong>Fuera de la zona segura pierdes HP.</div>
+      </div>
+      <button id="btnPausar">⏸ Pausar juego</button>
+      <button id="btnReiniciar">🔄 Reiniciar partida</button>
+      <button id="btnBenchmark">▶ Comparar agentes (20 partidas cada uno)</button>
+    </div>
+
+    <div class="panel">
+      <h3>⚖️ ¿Cómo decide el agente?</h3>
+      <div class="select-note">Solo se usa en <b>“Agente - Basado en Utilidades”</b>. El agente puntúa cada opción y elige la que considera mejor.</div>
+      <div id="utilityControls" class="utility-box">
+        <div class="fila">
+          <label>Objetivo principal</label>
+          <select id="selectorMedida">
+            <option value="recolector">💰 Conseguir más botín</option>
+            <option value="superviviente">❤️ Sobrevivir más tiempo</option>
+          </select>
+        </div>
+        <div class="weight-row"><label>💰 Valor del botín</label><input type="range" id="pesoValor" min="0" max="5" step="0.1"><span class="weight-value" id="lblValor">3</span></div>
+        <div class="weight-row"><label>👣 Distancia</label><input type="range" id="pesoCosto" min="0" max="5" step="0.1"><span class="weight-value" id="lblCosto">0.5</span></div>
+        <div class="weight-row"><label>⚠️ Riesgo</label><input type="range" id="pesoRiesgo" min="0" max="5" step="0.1"><span class="weight-value" id="lblRiesgo">0.5</span></div>
+        <div class="weight-row"><label>🧭 Explorar</label><input type="range" id="pesoNovedad" min="0" max="5" step="0.1"><span class="weight-value" id="lblNovedad">0.5</span></div>
+        <div class="formula">U = valor − distancia − riesgo + novedad</div><div class="status-mini"><b>Idea:</b> no busca simplemente lo más cercano; busca lo que más le conviene.</div>
+      </div>
+      <div id="utilityOff" class="status-mini" style="display: block;">Selecciona <b>“Agente - Basado en Utilidades”</b> para activar estos controles.</div>
+    </div>
+
+    <div class="panel">
+      <h3>📋 Estado del agente</h3>
+      <div id="panelMeta">Meta actual: <b>sin meta explícita</b></div>
+      <div id="panelAccion">Última acción: —</div>
+      <div id="decisionResumen" class="decision-card"><span class="decision-tag">MANUAL</span> <strong>El humano decide.</strong> Usa las flechas para mover al agente.</div>
+      <div class="mode-grid">
+        <div class="mode-pill"><b>🔴 Reflejo Simple</b> responde a lo que ve.</div>
+        <div class="mode-pill"><b>🧠 Modelo</b> usa memoria.</div>
+        <div class="mode-pill"><b>🎯 Metas</b> busca una meta.</div>
+        <div class="mode-pill"><b>⚖️ Utilidades</b> compara conveniencia.</div>
+      </div>
+      <div class="prof-controls"><button id="btnProfesor">👨‍🏫 Información detallada</button><button id="btnLimpiarEventos">🧹 Limpiar registro</button></div>
+      <div class="event-log" id="eventLog"><div class="event-item"><b>T0:</b> Partida iniciada en modo <b>🎮 Tú — Manual</b>.</div></div>
+      <details class="advanced">
+        <summary>Ver información técnica (para la demostración)</summary>
+        <label>Percepción del ciclo actual</label>
+        <pre id="panelPercepcion">{
+ "pos": {
+  "x": 2,
+  "y": 2
+ },
+ "hp": 100,
+ "zona": {
+  "cx": 10,
+  "cy": 7,
+  "radio": 15
+ },
+ "celdas_visibles": 43
+}</pre>
+        <label>Opciones evaluadas por utilidad</label>
+        <div id="tablaUtilidad"><em style="font-size:10px;color:var(--muted)">La tabla detallada aparece al usar utilidad.</em></div>
+      </details>
+      <div id="teacherPanel" class="teacher-panel">
+        <div class="section-label" style="font-size: 13px; font-weight: 500; margin-bottom: 12px; color: var(--text);">Información del agente — sin mostrar código</div>
+        <div class="teacher-grid">
+          <div class="teach-card"><h4>👁 Percepción</h4><p id="teachPerception">Ve 43 celdas dentro de su radio. La zona segura se conoce globalmente.</p></div>
+          <div class="teach-card"><h4>🎯 Meta actual</h4><p id="teachGoal">No usa una meta explícita.</p></div>
+          <div class="teach-card"><h4>🧠 Arquitectura</h4><p id="teachArchitecture">Humano: la decisión viene del teclado.</p></div>
+          <div class="teach-card"><h4>💡 ¿Por qué decidió?</h4><p id="teachReason">El humano eligió la acción.</p></div>
+        </div>
+        <div id="teachFormula" class="formula" style="display:none">U = wᵥ·valor − w𝒹·distancia − wᵣ·riesgo + wₙ·novedad</div>
+        <div class="metric-row">
+          <div class="metric"><small>VISIBLES</small><b id="teachVisible">43</b></div>
+          <div class="metric"><small>RECORDADAS</small><b id="teachMemory">0</b></div>
+          <div class="metric"><small>METAS</small><b id="teachCandidates">0</b></div>
+          <div class="metric"><small>MEDIDA</small><b id="teachMeasure">Recolector</b></div>
+        </div>
+        <div id="teacherUtilityTable" style="margin-top:9px"><em style="font-size:10px;color:var(--muted)">La tabla detallada aparece al usar utilidad.</em></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="benchmark-resultados"></div>
+
+<div id="gameOverlay" class="overlay hidden">
+  <div class="result-card">
+    <div id="resultIcon" class="result-icon">🏆</div>
+    <h2 id="resultTitle">¡Victoria!</h2>
+    <p id="resultText">Has cumplido el objetivo.</p>
+    <div id="resultStats" class="result-stats"></div>
+    <button id="btnResultado">🔄 Jugar otra partida</button>
+  </div>
+</div>
+
+<script>
+// =========================================================
+// CONFIGURACIÓN DE LA GRILLA
+// =========================================================
+const COLS = 20, ROWS = 15, CELL = 32;
+let TICK_MS = 180;
+const MAX_TICKS = 400; // límite de partida (la tormenta final obliga a terminar)
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+function key(x,y){ return x+','+y; }
+function coordsDeKey(k){ const [x,y]=k.split(',').map(Number); return {x,y}; }
+function dist(a,b){ return Math.abs(a.x-b.x)+Math.abs(a.y-b.y); }
+function enRango(x,y){ return x>=0 && x<COLS && y>=0 && y<ROWS; }
+function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+function direccionAleatoria(){
+  const opciones=['ARRIBA','ABAJO','IZQUIERDA','DERECHA'];
+  return opciones[Math.floor(Math.random()*4)];
+}
+function pasoHacia(origen, destino){
+  const dx = destino.x-origen.x, dy = destino.y-origen.y;
+  if(dx===0 && dy===0) return 'ESPERAR';
+  if(Math.abs(dx)>Math.abs(dy)) return dx>0?'DERECHA':'IZQUIERDA';
+  return dy>0?'ABAJO':'ARRIBA';
+}
+function zonaContiene(zona, cell){ return dist(cell, {x:zona.cx,y:zona.cy}) <= zona.radio; }
+
+// =========================================================
+// PASO 4 — RETOS PRECARGADOS (se seleccionan desde la interfaz)
+// =========================================================
+const RETOS = {
+  ninguno:{ nombre:'Ninguno', vidaInicial:100, radioVisionForzado:null, todosEnemigosActivos:false, borrarEstadoCadaCiclo:false },
+  niebla:{ nombre:'1. La niebla', vidaInicial:100, radioVisionForzado:1, todosEnemigosActivos:false, borrarEstadoCadaCiclo:false },
+  premioBarato:{ nombre:'2. El premio barato', vidaInicial:100, radioVisionForzado:null, escenario:'premioBarato', borrarEstadoCadaCiclo:false },
+  recursoDesperdiciado:{ nombre:'3. El recurso desperdiciado', vidaInicial:100, radioVisionForzado:null, escenario:'recursoDesperdiciado', borrarEstadoCadaCiclo:false },
+  ultimaVida:{ nombre:'4. La última vida', vidaInicial:1, radioVisionForzado:null, todosEnemigosActivos:true, borrarEstadoCadaCiclo:false },
+  amnesia:{ nombre:'5. Amnesia', vidaInicial:100, radioVisionForzado:null, todosEnemigosActivos:false, borrarEstadoCadaCiclo:true }
+};
+
+// =========================================================
+// REQUISITO 6 — MEDIDAS DE DESEMPEÑO (reconfiguran pesos sin tocar código)
+// =========================================================
+const MEDIDAS = {
+  recolector:{ nombre:'Recolector', pesos:{valor:3.0, costo:0.5, riesgo:0.5, novedad:0.5}, calculaScore:(g)=> g.lootAcumulado*10 },
+  superviviente:{ nombre:'Superviviente', pesos:{valor:0.5, costo:0.5, riesgo:3.0, novedad:1.5}, calculaScore:(g)=> g.tick }
+};
+
+// =========================================================
+// ESTADO GLOBAL MUTABLE
+// =========================================================
+let pesos = {...MEDIDAS.recolector.pesos};
+let medidaActual = 'recolector';
+let retoActual = 'ninguno';
+let radioVision = 5;
+let modo = 'manual';
+let juego = null;
+let estadoInterno = null;
+let intervalId = null;
+let pausado = false;
+let profesorVisible = false;
+let eventos = [];
+let ultimoEstadoClave = '';
+
+// =========================================================
+// CREACIÓN DEL ENTORNO
+// =========================================================
+function ponerLoot(j,obj){
+  if(enRango(obj.x,obj.y) && !j.obstaculos.has(key(obj.x,obj.y)) && !j.loot.some(l=>l.x===obj.x&&l.y===obj.y)){ j.loot.push(obj); return true; }
+  return false;
+}
+function ponerEnemigo(j,obj){
+  if(enRango(obj.x,obj.y) && !j.obstaculos.has(key(obj.x,obj.y)) && dist(obj,j.jugador)>2 && !j.enemigos.some(e=>e.x===obj.x&&e.y===obj.y)){ j.enemigos.push(obj); return true; }
+  return false;
+}
+function crearJuego(){
+  const reto = RETOS[retoActual];
+  const j = {
+    tick:0, vivo:true, ganado:false, finMotivo:'', lootAcumulado:0, dañoRecibido:0,
+    jugador:{x:2,y:2,hp:reto.vidaInicial},
+    obstaculos:new Set(),
+    loot:[], enemigos:[],
+    zona:{cx:Math.floor(COLS/2), cy:Math.floor(ROWS/2), radio:Math.max(COLS,ROWS), encogidaCada:25}
+  };
+  let intentos=0;
+  while(j.obstaculos.size<22 && intentos<400){
+    const x=Math.floor(Math.random()*COLS), y=Math.floor(Math.random()*ROWS);
+    if(dist({x,y},j.jugador)>2) j.obstaculos.add(key(x,y));
+    intentos++;
+  }
+  if(reto.escenario==='premioBarato'){
+    ponerLoot(j,{x:4,y:2,valor:5,tomado:false}); ponerEnemigo(j,{x:4,y:3});
+    [[17,12],[18,12],[17,11],[18,11]].forEach(([x,y])=>ponerLoot(j,{x,y,valor:35,tomado:false}));
+  } else if(reto.escenario==='recursoDesperdiciado'){
+    [[6,4],[13,3],[16,8],[5,11],[14,12],[9,6]].forEach(([x,y])=>ponerLoot(j,{x,y,valor:40,tomado:false,especial:true}));
+    [[8,4],[12,4],[15,7],[6,10],[13,11],[10,8]].forEach(([x,y])=>ponerEnemigo(j,{x,y}));
+  } else {
+    let i=0; while(i<10){ const x=Math.floor(Math.random()*COLS), y=Math.floor(Math.random()*ROWS); if(ponerLoot(j,{x,y,valor:10+Math.floor(Math.random()*20),tomado:false})) i++; }
+    const n=reto.todosEnemigosActivos?6:4; let e=0; while(e<n){ const x=Math.floor(Math.random()*COLS), y=Math.floor(Math.random()*ROWS); if(ponerEnemigo(j,{x,y})) e++; }
+  }
+  return j;
+}
+function crearEstadoInterno(){ return { mapa:{}, visitadas:new Set(), meta:null, tablaUtilidad:[] }; }
+
+function generarPercepcion(j, radio){
+  const p = j.jugador;
+  const celdasVisibles = [];
+  for(let dx=-radio; dx<=radio; dx++){
+    for(let dy=-radio; dy<=radio; dy++){
+      if(Math.abs(dx)+Math.abs(dy) > radio) continue;
+      const x=p.x+dx, y=p.y+dy;
+      if(!enRango(x,y)) continue;
+      let tipo='vacio', valor=undefined;
+      if(j.obstaculos.has(key(x,y))) tipo='obstaculo';
+      const l = j.loot.find(l=>!l.tomado && l.x===x && l.y===y);
+      if(l){ tipo='loot'; valor=l.valor; }
+      const e = j.enemigos.find(e=>e.x===x && e.y===y);
+      if(e) tipo='enemigo';
+      celdasVisibles.push({x,y,tipo,valor});
+    }
+  }
+  // La ubicación y el radio de la zona segura se conocen siempre (es el "mapa" del battle royale, como un GPS)
+  return { pos:{x:p.x,y:p.y}, hp:p.hp, tick:j.tick, zona:{cx:j.zona.cx,cy:j.zona.cy,radio:j.zona.radio}, celdasVisibles };
+}
+
+// =========================================================
+// BÚSQUEDA (BFS) — usada por modelo, objetivos y utilidad para planificar rutas
+// =========================================================
+function siguientePasoBFS(mapa, origen, destino){
+  const inicioK = key(origen.x,origen.y), finK = key(destino.x,destino.y);
+  if(inicioK===finK) return 'ESPERAR';
+  const visitado = new Set([inicioK]);
+  const previo = new Map();
+  const cola = [origen];
+  const dirs = [[0,-1],[0,1],[-1,0],[1,0]].sort(() => Math.random() - 0.5);
+  while(cola.length){
+    const actual = cola.shift();
+    if(key(actual.x,actual.y)===finK) break;
+    for(const [dx,dy] of dirs){
+      const nx=actual.x+dx, ny=actual.y+dy;
+      if(!enRango(nx,ny)) continue;
+      const k = key(nx,ny);
+      if(visitado.has(k)) continue;
+      const info = mapa[k];
+      if(info && info.tipo==='obstaculo') continue; // solo bloquea si el agente SABE que hay un obstáculo ahí
+      visitado.add(k);
+      previo.set(k, key(actual.x,actual.y));
+      cola.push({x:nx,y:ny});
+    }
+  }
+  if(!previo.has(finK)) return direccionAleatoria(); // no conoce un camino: explora al azar
+  let actualK = finK;
+  while(previo.get(actualK) !== inicioK && previo.has(previo.get(actualK))){
+    actualK = previo.get(actualK);
+  }
+  return pasoHacia(origen, coordsDeKey(actualK));
+}
+
+function celdaSinVisitarMasCercana(estadoInterno, pos){
+  let mejorD=Infinity;
+  let candidatas = [];
+  for(let x=0;x<COLS;x++){
+    for(let y=0;y<ROWS;y++){
+      if(estadoInterno.visitadas.has(key(x,y))) continue;
+      const info = estadoInterno.mapa[key(x,y)];
+      if(info && info.tipo==='obstaculo') continue;
+      const d = Math.abs(x-pos.x)+Math.abs(y-pos.y);
+      if(d<mejorD){ mejorD=d; candidatas = [{x,y}]; }
+      else if(d===mejorD){ candidatas.push({x,y}); }
+    }
+  }
+  return candidatas.length > 0 ? candidatas[Math.floor(Math.random() * candidatas.length)] : null;
+}
+
+// =========================================================
+// LAS 4 ARQUITECTURAS DE AGENTE (funciones separadas y comentadas)
+// =========================================================
+
+// ---------- 1) AGENTE REFLEJO SIMPLE (AIMA 2.4.2) ----------
+// Reglas IF-THEN puras. SOLO usa la percepción del instante actual. No recibe ni devuelve estado.
+function agenteReflejo(percepcion){
+  const {pos, zona, celdasVisibles} = percepcion;
+  const distTormenta = dist(pos, {x:zona.cx,y:zona.cy});
+
+  // R1: si estoy fuera de la zona segura, corro hacia el centro
+  if(distTormenta > zona.radio) return pasoHacia(pos, {x:zona.cx,y:zona.cy});
+
+  // R2: si hay un enemigo pegado a mí, huyo en dirección contraria
+  const enemigoCerca = celdasVisibles.find(c=>c.tipo==='enemigo' && dist(c,pos)<=1);
+  if(enemigoCerca) return pasoHacia(pos, {x: pos.x-(enemigoCerca.x-pos.x), y: pos.y-(enemigoCerca.y-pos.y)});
+
+  // R3: si veo botín, voy directo al más cercano SOLO con lo que veo ahora (sin planificar ruta ni recordar)
+  const lootsVisibles = celdasVisibles.filter(c=>c.tipo==='loot');
+  if(lootsVisibles.length>0){
+    lootsVisibles.sort((a,b)=> dist(a,pos)-dist(b,pos));
+    return pasoHacia(pos, lootsVisibles[0]);
+  }
+  // R4: aleatoriedad (12%) para no quedar atrapado en bucles
+  if(Math.random()<0.12) return direccionAleatoria();
+  // R5: por defecto, explorar
+  return direccionAleatoria();
+}
+
+// ---------- 2) AGENTE BASADO EN MODELO (AIMA 2.4.3) ----------
+// Mantiene estadoInterno.mapa con TODO lo que alguna vez percibió, aunque ya no lo vea.
+function agenteModelo(percepcion, estadoInterno){
+  percepcion.celdasVisibles.forEach(c=>{ estadoInterno.mapa[key(c.x,c.y)] = {tipo:c.tipo, valor:c.valor, vistoEnTick:percepcion.tick}; });
+  estadoInterno.visitadas.add(key(percepcion.pos.x,percepcion.pos.y));
+
+  const {pos, zona} = percepcion;
+  const distTormenta = dist(pos, {x:zona.cx,y:zona.cy});
+
+  if(distTormenta > zona.radio){
+    estadoInterno.meta = {x:zona.cx, y:zona.cy};
+    return {accion: siguientePasoBFS(estadoInterno.mapa, pos, estadoInterno.meta), nuevoEstado:estadoInterno};
+  }
+  const enemigoRecordado = Object.entries(estadoInterno.mapa).find(([k,v])=> v.tipo==='enemigo' && v.vistoEnTick===percepcion.tick && dist(coordsDeKey(k),pos)<=1);
+  if(enemigoRecordado){
+    const c = coordsDeKey(enemigoRecordado[0]);
+    estadoInterno.meta = null;
+    return {accion: pasoHacia(pos,{x:pos.x-(c.x-pos.x), y:pos.y-(c.y-pos.y)}), nuevoEstado:estadoInterno};
+  }
+  const lootConocido = Object.entries(estadoInterno.mapa).filter(([k,v])=>v.tipo==='loot').map(([k])=>coordsDeKey(k));
+  if(lootConocido.length>0){
+    lootConocido.sort((a,b)=>dist(a,pos)-dist(b,pos));
+    estadoInterno.meta = lootConocido[0];
+    return {accion: siguientePasoBFS(estadoInterno.mapa, pos, estadoInterno.meta), nuevoEstado:estadoInterno};
+  }
+  const explorar = celdaSinVisitarMasCercana(estadoInterno, pos);
+  estadoInterno.meta = explorar;
+  return {accion: explorar? siguientePasoBFS(estadoInterno.mapa, pos, explorar) : direccionAleatoria(), nuevoEstado:estadoInterno};
+}
+
+// ---------- 3) AGENTE BASADO EN OBJETIVOS (AIMA 2.4.4) ----------
+// Fija una META EXPLÍCITA. Todas las metas válidas valen IGUAL: no pondera valor ni riesgo,
+// solo elige la más cercana. Reutiliza el mismo mapa de conocimiento que el agente basado en modelo.
+function agenteObjetivos(percepcion, estadoInterno){
+  percepcion.celdasVisibles.forEach(c=>{ estadoInterno.mapa[key(c.x,c.y)] = {tipo:c.tipo, valor:c.valor, vistoEnTick:percepcion.tick}; });
+  estadoInterno.visitadas.add(key(percepcion.pos.x,percepcion.pos.y));
+
+  const {pos, zona} = percepcion;
+  const distTormenta = dist(pos, {x:zona.cx,y:zona.cy});
+
+  // META EXPLÍCITA: sobrevivir tiene prioridad; si no, la meta es el botín conocido MÁS CERCANO (sin ponderar nada más)
+  if(distTormenta > zona.radio){
+    estadoInterno.meta = {x:zona.cx, y:zona.cy};
+  } else {
+    const candidatas = Object.entries(estadoInterno.mapa).filter(([k,v])=>v.tipo==='loot').map(([k])=>coordsDeKey(k));
+    candidatas.sort((a,b)=>dist(a,pos)-dist(b,pos));
+    estadoInterno.meta = candidatas[0] || celdaSinVisitarMasCercana(estadoInterno,pos) || pos;
+  }
+  return {accion: siguientePasoBFS(estadoInterno.mapa, pos, estadoInterno.meta), nuevoEstado:estadoInterno};
+}
+
+// ---------- 4) AGENTE BASADO EN UTILIDAD (AIMA 2.4.5) ----------
+// Genera varias metas candidatas y calcula:
+//   U = pesoValor*valor - pesoCosto*costo - pesoRiesgo*riesgo + pesoNovedad*novedad
+// Cada peso llega DE FUERA (sliders) y gobierna un único término, sin multiplicarse entre sí.
+function agenteUtilidad(percepcion, estadoInterno, pesosActuales){
+  percepcion.celdasVisibles.forEach(c=>{ estadoInterno.mapa[key(c.x,c.y)] = {tipo:c.tipo, valor:c.valor, vistoEnTick:percepcion.tick}; });
+  estadoInterno.visitadas.add(key(percepcion.pos.x,percepcion.pos.y));
+
+  const {pos, zona} = percepcion;
+  const distTormenta = dist(pos, {x:zona.cx,y:zona.cy});
+
+  const candidatas = Object.entries(estadoInterno.mapa).filter(([k,v])=>v.tipo==='loot').map(([k,v])=>({...coordsDeKey(k), valor:v.valor}));
+  candidatas.push({x:zona.cx, y:zona.cy, valor:0, esRefugio:true});
+  const explorar = celdaSinVisitarMasCercana(estadoInterno, pos);
+  if(explorar) candidatas.push({x:explorar.x, y:explorar.y, valor:0});
+
+  const enemigosConocidos = Object.entries(estadoInterno.mapa).filter(([k,v])=>v.tipo==='enemigo').map(([k])=>coordsDeKey(k));
+
+  const tabla = candidatas.map(cand=>{
+    const costo = dist(cand, pos);
+    const riesgoEnemigos = enemigosConocidos.length ? Math.max(0, 4 - Math.min(...enemigosConocidos.map(e=>dist(e,cand)))) : 0;
+    const riesgoTormenta = zonaContiene(zona, cand) ? 0 : 5;
+    const riesgo = riesgoEnemigos + riesgoTormenta;
+    const novedad = estadoInterno.visitadas.has(key(cand.x,cand.y)) ? 0 : 1;
+    const utilidad = pesosActuales.valor*(cand.valor*0.1) - pesosActuales.costo*costo - pesosActuales.riesgo*riesgo + pesosActuales.novedad*novedad;
+    return {celda:`(${cand.x},${cand.y})`, valor:cand.valor, costo, riesgo, novedad, utilidad:+utilidad.toFixed(2), refugio:!!cand.esRefugio, x:cand.x, y:cand.y};
+  });
+  tabla.sort((a,b)=>b.utilidad-a.utilidad);
+  estadoInterno.tablaUtilidad = tabla;
+  estadoInterno.meta = tabla[0] ? {x:tabla[0].x, y:tabla[0].y} : pos;
+
+  // Seguridad: si la tormenta ya alcanzó al agente, la prioridad pasa a refugio.
+  if(distTormenta > zona.radio){
+    estadoInterno.meta = {x:zona.cx, y:zona.cy, esRefugio:true};
+    return {accion: siguientePasoBFS(estadoInterno.mapa, pos, estadoInterno.meta), nuevoEstado:estadoInterno};
+  }
+  return {accion: siguientePasoBFS(estadoInterno.mapa, pos, estadoInterno.meta), nuevoEstado:estadoInterno};
+}
+
+// =========================================================
+// MOTOR DEL JUEGO (independiente del modo, usado en vivo y en el benchmark)
+// =========================================================
+function moverEnemigos(j){
+  j.enemigos.forEach(e=>{
+    if(Math.random()<0.6){
+      const dirs=[[0,-1],[0,1],[-1,0],[1,0]];
+      const [dx,dy]=dirs[Math.floor(Math.random()*4)];
+      const nx=e.x+dx, ny=e.y+dy;
+      if(enRango(nx,ny) && !j.obstaculos.has(key(nx,ny))){ e.x=nx; e.y=ny; }
+    }
+  });
+}
+function actualizarZona(j){
+  if(j.tick>0 && j.tick % j.zona.encogidaCada === 0 && j.zona.radio>2) j.zona.radio -= 1;
+}
+function ejecutarAccion(j, accion){
+  const p = j.jugador;
+  let nx=p.x, ny=p.y;
+  if(accion==='ARRIBA') ny--; else if(accion==='ABAJO') ny++;
+  else if(accion==='IZQUIERDA') nx--; else if(accion==='DERECHA') nx++;
+  if(enRango(nx,ny) && !j.obstaculos.has(key(nx,ny))){ p.x=nx; p.y=ny; }
+  const l = j.loot.find(l=>!l.tomado && l.x===p.x && l.y===p.y);
+  if(l){ l.tomado=true; j.lootAcumulado += l.valor; }
+}
+function aplicarDaño(j){
+  const p=j.jugador;
+  if(dist(p,{x:j.zona.cx,y:j.zona.cy}) > j.zona.radio){ p.hp -= 6; j.dañoRecibido += 6; }
+  if(j.enemigos.some(e=>e.x===p.x && e.y===p.y)){ p.hp -= 25; j.dañoRecibido += 25; }
+  if(p.hp<=0){ p.hp=0; j.vivo=false; }
+}
+
+function comprobarFin(j){
+  if(j.lootAcumulado>=100){ j.vivo=false; j.ganado=true; j.finMotivo='¡Conseguiste 100 puntos de botín!'; return true; }
+  if(j.jugador.hp<=0){ j.vivo=false; j.ganado=false; j.finMotivo='Te quedaste sin HP.'; return true; }
+  if(j.tick>=MAX_TICKS){ j.vivo=false; j.ganado=true; j.finMotivo='¡Sobreviviste hasta el final de la partida!'; return true; }
+  return false;
+}
+
+// Un ciclo de decisión completo para cualquier agente automático (usado en vivo y en el benchmark)
+function paso(j, modoAgente, estado, pesosActuales, retoCfg){
+  if(!j.vivo) return null;
+  moverEnemigos(j);
+  actualizarZona(j);
+  const radioEfectivo = retoCfg.radioVisionForzado || radioVision;
+  const percepcion = generarPercepcion(j, radioEfectivo);
+  let estadoUsado = retoCfg.borrarEstadoCadaCiclo ? crearEstadoInterno() : estado; // RETO 5: amnesia
+  let accion = 'ESPERAR';
+
+  if(modoAgente==='reflejo'){
+    accion = agenteReflejo(percepcion);
+  } else if(modoAgente==='modelo'){
+    const r = agenteModelo(percepcion, estadoUsado); accion=r.accion; estadoUsado=r.nuevoEstado;
+  } else if(modoAgente==='objetivos'){
+    const r = agenteObjetivos(percepcion, estadoUsado); accion=r.accion; estadoUsado=r.nuevoEstado;
+  } else if(modoAgente==='utilidad'){
+    const r = agenteUtilidad(percepcion, estadoUsado, pesosActuales); accion=r.accion; estadoUsado=r.nuevoEstado;
+  }
+  ejecutarAccion(j, accion);
+  aplicarDaño(j);
+  j.tick++;
+  comprobarFin(j);
+  return {percepcion, accion, estadoInterno: estadoUsado};
+}
+
+// =========================================================
+// DIBUJO
+// =========================================================
+function dibujar(){
+  ctx.fillStyle = '#000000'; ctx.fillRect(0,0,canvas.width,canvas.height);
+  // cuadrícula sutil
+  ctx.strokeStyle='rgba(255,255,255,.055)'; ctx.lineWidth=1;
+  for(let x=0;x<=COLS;x++){ctx.beginPath();ctx.moveTo(x*CELL+.5,0);ctx.lineTo(x*CELL+.5,canvas.height);ctx.stroke();}
+  for(let y=0;y<=ROWS;y++){ctx.beginPath();ctx.moveTo(0,y*CELL+.5);ctx.lineTo(canvas.width,y*CELL+.5);ctx.stroke();}
+  ctx.fillStyle = 'rgba(138,43,226,0.20)';
+  for(let x=0;x<COLS;x++) for(let y=0;y<ROWS;y++){
+    if(!zonaContiene(juego.zona, {x,y})) ctx.fillRect(x*CELL,y*CELL,CELL,CELL);
+  }
+  // La zona segura y la visión usan la misma distancia Manhattan que la percepción.
+  const zcx=juego.zona.cx*CELL+CELL/2, zcy=juego.zona.cy*CELL+CELL/2, zr=juego.zona.radio*CELL;
+  ctx.strokeStyle='#7CFC00'; ctx.lineWidth=2; ctx.beginPath();
+  ctx.moveTo(zcx,zcy-zr); ctx.lineTo(zcx+zr,zcy); ctx.lineTo(zcx,zcy+zr); ctx.lineTo(zcx-zr,zcy); ctx.closePath(); ctx.stroke();
+  const radioEfectivoVisual = RETOS[retoActual].radioVisionForzado || radioVision;
+  const pxv=juego.jugador.x*CELL+CELL/2, pyv=juego.jugador.y*CELL+CELL/2, vr=radioEfectivoVisual*CELL;
+  ctx.strokeStyle='rgba(34,211,238,.22)'; ctx.lineWidth=1; ctx.beginPath();
+  ctx.moveTo(pxv,pyv-vr); ctx.lineTo(pxv+vr,pyv); ctx.lineTo(pxv,pyv+vr); ctx.lineTo(pxv-vr,pyv); ctx.closePath(); ctx.stroke();
+
+  ctx.fillStyle = '#4b5563';
+  juego.obstaculos.forEach(k=>{ const {x,y}=coordsDeKey(k); ctx.fillRect(x*CELL+2,y*CELL+2,CELL-4,CELL-4); });
+
+  juego.loot.filter(l=>!l.tomado).forEach(l=>{
+    ctx.fillStyle = l.especial ? '#00e5ff' : '#ffd700';
+    ctx.beginPath();
+    ctx.moveTo(l.x*CELL+CELL/2, l.y*CELL+4);
+    ctx.lineTo(l.x*CELL+CELL-4, l.y*CELL+CELL/2);
+    ctx.lineTo(l.x*CELL+CELL/2, l.y*CELL+CELL-4);
+    ctx.lineTo(l.x*CELL+4, l.y*CELL+CELL/2);
+    ctx.closePath(); ctx.fill();
+  });
+
+  ctx.fillStyle = '#ff3b3b';
+  juego.enemigos.forEach(e=>{
+    ctx.beginPath();
+    ctx.moveTo(e.x*CELL+CELL/2, e.y*CELL+4);
+    ctx.lineTo(e.x*CELL+CELL-4, e.y*CELL+CELL-4);
+    ctx.lineTo(e.x*CELL+4, e.y*CELL+CELL-4);
+    ctx.closePath(); ctx.fill();
+  });
+
+  if(estadoInterno && estadoInterno.meta && modo!=='manual' && modo!=='reflejo'){
+    const m = estadoInterno.meta;
+    ctx.strokeStyle='#00ffea'; ctx.lineWidth=2;
+    ctx.strokeRect(m.x*CELL+3, m.y*CELL+3, CELL-6, CELL-6);
+  }
+
+  const px=juego.jugador.x*CELL+CELL/2, py=juego.jugador.y*CELL+CELL/2;
+  ctx.fillStyle='rgba(34,211,238,.16)'; ctx.beginPath(); ctx.arc(px,py,CELL/2+6,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#38bdf8'; ctx.beginPath(); ctx.arc(px,py,CELL/2-5,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#eaf2f8'; ctx.beginPath(); ctx.arc(px,py-3,3,0,Math.PI*2); ctx.fill();
+}
+
+// =========================================================
+// PANEL DE ESTADO (Requisito 3)
+// =========================================================
+function registrarEvento(texto){
+  const stamp = juego ? `T${juego.tick}` : 'T0';
+  eventos.unshift({stamp,texto});
+  eventos=eventos.slice(0,8);
+  const log=document.getElementById('eventLog');
+  if(log) log.innerHTML=eventos.map(e=>`<div class="event-item"><b>${e.stamp}:</b> ${e.texto}</div>`).join('');
+}
+function describirDecision(percepcion,estado,accion){
+  if(modo==='manual') return 'El humano eligió la acción.';
+  if(modo==='reflejo'){
+    if(percepcion && dist(percepcion.pos,{x:percepcion.zona.cx,y:percepcion.zona.cy})>percepcion.zona.radio) return 'Está fuera de la zona segura y vuelve hacia el centro.';
+    if(percepcion && percepcion.celdasVisibles.some(c=>c.tipo==='enemigo' && dist(c,percepcion.pos)<=1)) return 'Detectó un enemigo cercano y aplica la regla de huida.';
+    if(percepcion && percepcion.celdasVisibles.some(c=>c.tipo==='loot')) return 'Vio botín y eligió el más cercano según sus reglas.';
+    return 'No encontró una condición prioritaria y explora.';
+  }
+  if(modo==='modelo') return `Usa memoria del mapa (${estado?.mapa ? Object.keys(estado.mapa).length : 0} celdas conocidas).`;
+  if(modo==='objetivos') return estado?.meta ? `Persigue la meta (${estado.meta.x}, ${estado.meta.y}); las metas válidas se comparan por cercanía.` : 'Está buscando una meta válida.';
+  if(modo==='utilidad'){
+    const top=estado?.tablaUtilidad?.[0];
+    return top ? `Comparó ${estado.tablaUtilidad.length} opciones y eligió la mayor utilidad (${top.utilidad}).` : 'Está calculando qué opción le conviene más.';
+  }
+  return '—';
+}
+function actualizarPanel(percepcion, estado, accion){
+  document.getElementById('gameModeBadge').textContent = document.getElementById('selectorModo').selectedOptions[0].textContent.toUpperCase();
+  document.getElementById('hudTick').textContent = `${juego.tick} / ${MAX_TICKS}`;
+  document.getElementById('hudHp').textContent = `${juego.jugador.hp}`;
+  document.getElementById('hudLoot').textContent = `${juego.lootAcumulado}`;
+  document.getElementById('hudRadio').textContent = `${RETOS[retoActual].radioVisionForzado || radioVision}`;
+  document.getElementById('hudEstado').textContent = !juego.vivo ? (juego.ganado ? '🏆 GANÓ' : '☠ FIN') : (pausado ? '⏸ PAUSA' : '▶ ACTIVO');
+  if(percepcion){
+    document.getElementById('panelPercepcion').textContent = JSON.stringify({
+      pos:percepcion.pos, hp:percepcion.hp, zona:percepcion.zona, celdas_visibles:percepcion.celdasVisibles.length
+    }, null, 1);
+  }
+  document.getElementById('panelAccion').textContent = accion ? `Última acción ejecutada: ${accion}` : 'Última acción: —';
+  const meta = estado && estado.meta;
+  document.getElementById('panelMeta').innerHTML = (modo==='reflejo' || modo==='manual')
+    ? 'Meta actual: <b>sin meta explícita</b>'
+    : (meta ? `Meta actual: <b>(${meta.x}, ${meta.y})</b>${meta.esRefugio?' <span class="goal-badge">REFUGIO</span>':''}` : 'Meta actual: —');
+
+  const dec=document.getElementById('decisionResumen');
+  const labels={manual:'MANUAL',reflejo:'REFLEJO SIMPLE',modelo:'MODELO',objetivos:'METAS',utilidad:'UTILIDADES'};
+  const reasons={ARRIBA:'arriba',ABAJO:'abajo',IZQUIERDA:'a la izquierda',DERECHA:'a la derecha',ESPERAR:'esperar'};
+  if(modo==='manual') dec.innerHTML='<span class="decision-tag">MANUAL</span> <strong>El humano decide.</strong> Usa las flechas para mover al agente.';
+  else { const actionText=reasons[accion]||'explorar'; dec.innerHTML=`<span class="decision-tag">${labels[modo]}</span> <strong>Decidió moverse ${actionText}.</strong> ${describirDecision(percepcion,estado,accion)}`; }
+
+  const tablaDiv = document.getElementById('tablaUtilidad');
+  const teacherTable = document.getElementById('teacherUtilityTable');
+  let tableHtml='<em style="font-size:10px;color:var(--muted)">La tabla detallada aparece al usar utilidad.</em>';
+  if(modo==='utilidad' && estado && estado.tablaUtilidad && estado.tablaUtilidad.length){
+    let html = '<table><tr><th>Meta</th><th>Valor</th><th>Dist.</th><th>Riesgo</th><th>Novedad</th><th>Utilidad</th></tr>';
+    estado.tablaUtilidad.slice(0,7).forEach((f,i)=>{
+      html += `<tr class="${i===0?'elegida':''}"><td>${f.celda}${f.refugio?' 🛡️':''}</td><td>${f.valor}</td><td>${f.costo}</td><td>${f.riesgo}</td><td>${f.novedad}</td><td><b>${f.utilidad}</b></td></tr>`;
+    });
+    html += '</table><div style="margin-top:8px;font-size:12px;color:var(--text);"><b>🏆 Elección:</b> la fila resaltada tiene la mayor utilidad con los pesos actuales.</div>';
+    tableHtml=html;
+  }
+  tablaDiv.innerHTML=tableHtml;
+  teacherTable.innerHTML=tableHtml;
+
+  const mem=estado?.mapa ? Object.keys(estado.mapa).length : 0;
+  const cand=estado?.tablaUtilidad ? estado.tablaUtilidad.length : 0;
+  document.getElementById('teachPerception').textContent=percepcion ? `Ve ${percepcion.celdasVisibles.length} celdas dentro de su radio. La zona segura se conoce globalmente.` : '—';
+  document.getElementById('teachGoal').textContent=(modo==='manual'||modo==='reflejo')?'No usa una meta explícita.':(meta?`(${meta.x}, ${meta.y})${meta.esRefugio?' — refugio':''}`:'Sin meta');
+  document.getElementById('teachArchitecture').textContent={manual:'Humano: la decisión viene del teclado.',reflejo:'Reflejo simple: reglas IF → THEN, sin memoria.',modelo:'Basado en modelo: conserva estado interno y planifica con lo recordado.',objetivos:'Basado en objetivos: fija una meta y busca la más cercana.',utilidad:'Basado en utilidad: puntúa varias metas con valor, distancia, riesgo y novedad.'}[modo];
+  document.getElementById('teachReason').textContent=describirDecision(percepcion,estado,accion);
+  document.getElementById('teachVisible').textContent=percepcion ? percepcion.celdasVisibles.length : 0;
+  document.getElementById('teachMemory').textContent=mem;
+  document.getElementById('teachCandidates').textContent=cand;
+  document.getElementById('teachMeasure').textContent=MEDIDAS[medidaActual].nombre;
+  document.getElementById('teachFormula').style.display=modo==='utilidad'?'block':'none';
+
+  const keyDecision=`${juego.tick}|${modo}|${accion}|${meta?.x},${meta?.y}|${juego.lootAcumulado}|${juego.jugador.hp}`;
+  if(keyDecision!==ultimoEstadoClave && accion && modo!=='manual'){
+    ultimoEstadoClave=keyDecision;
+    registrarEvento(`El agente ${modo} eligió <b>${accion}</b>. ${describirDecision(percepcion,estado,accion)}`);
+  }
+}
+// =========================================================
+// CICLO PRINCIPAL EN VIVO
+// =========================================================
+function detenerIntervalo(){ if(intervalId){ clearInterval(intervalId); intervalId=null; } }
+function actualizarBotonPausa(){
+  const b=document.getElementById('btnPausar');
+  b.textContent = pausado ? '▶ Reanudar juego' : '⏸ Pausar juego';
+}
+
+function iniciarPartida(){
+  detenerIntervalo();
+  pausado = false;
+  ultimoEstadoClave='';
+  eventos=[];
+  actualizarBotonPausa();
+  juego = crearJuego();
+  estadoInterno = crearEstadoInterno();
+  registrarEvento(`Partida iniciada en modo <b>${document.getElementById('selectorModo').selectedOptions[0].textContent}</b>.`);
+  dibujar();
+  actualizarPanel(generarPercepcion(juego, radioVision), estadoInterno, null);
+  intervalId = setInterval(cicloJuego, TICK_MS);
+}
+
+function cicloJuego(){
+  if(pausado) return;
+  if(!juego.vivo){
+    actualizarPanel(null, estadoInterno, null);
+    detenerIntervalo();
+    mostrarResultado();
+    return;
+  }
+  if(modo==='manual'){
+    moverEnemigos(juego); actualizarZona(juego); aplicarDaño(juego); juego.tick++;
+    comprobarFin(juego);
+    dibujar();
+    actualizarPanel(generarPercepcion(juego, radioVision), estadoInterno, null);
+    if(!juego.vivo) mostrarResultado();
+    return;
+  }
+  const retoCfg = RETOS[retoActual];
+  const resultado = paso(juego, modo, estadoInterno, pesos, retoCfg);
+  estadoInterno = resultado.estadoInterno;
+  dibujar();
+  actualizarPanel(resultado.percepcion, estadoInterno, resultado.accion);
+  if(!juego.vivo) mostrarResultado();
+}
+
+function moverManual(accion){
+  if(modo!=='manual' || !juego || !juego.vivo) return;
+  ejecutarAccion(juego, accion);
+  comprobarFin(juego);
+  registrarEvento(`Tú elegiste <b>${accion}</b>.`);
+  dibujar();
+  actualizarPanel(generarPercepcion(juego, radioVision), estadoInterno, accion);
+  if(!juego.vivo) mostrarResultado();
+}
+window.addEventListener('keydown', e=>{
+  if(modo!=='manual' || !juego || !juego.vivo) return;
+  const mapa={ArrowUp:'ARRIBA',ArrowDown:'ABAJO',ArrowLeft:'IZQUIERDA',ArrowRight:'DERECHA'};
+  if(mapa[e.key]){ e.preventDefault(); moverManual(mapa[e.key]); }
+});
+document.querySelectorAll('.touch-btn').forEach(boton=>{
+  boton.addEventListener('click', ()=> moverManual(boton.dataset.dir));
+});
+function actualizarControlesTactiles(){
+  const activo = modo==='manual';
+  document.querySelectorAll('.touch-btn').forEach(b=> b.disabled = !activo);
+}
+
+function mostrarResultado(){
+  if(!juego) return;
+  detenerIntervalo();
+  document.getElementById('resultIcon').textContent=juego.ganado?'🏆':'💥';
+  document.getElementById('resultTitle').textContent=juego.ganado?'¡Victoria!':'Partida terminada';
+  const logro=juego.ganado ? (juego.lootAcumulado>=100 ? 'Objetivo de botín alcanzado.' : 'Supervivencia completada.') : 'El agente perdió todos sus puntos de vida.';
+  document.getElementById('resultStats').innerHTML=`<div class="result-stat"><small>Botín</small><b>${juego.lootAcumulado}</b></div><div class="result-stat"><small>HP</small><b>${juego.jugador.hp}</b></div><div class="result-stat"><small>Ticks</small><b>${juego.tick}</b></div>`;
+  document.getElementById('resultText').innerHTML=`${juego.finMotivo || 'La partida terminó.'}<br><span style="font-size:13px;color:var(--muted)">${logro}</span>`;
+  document.getElementById('gameOverlay').classList.remove('hidden');
+}
+function ocultarResultado(){ document.getElementById('gameOverlay').classList.add('hidden'); }
+
+// =========================================================
+// BENCHMARK (Requisito 7): 20 partidas x 4 agentes
+// =========================================================
+function simularPartidaCompleta(modoAgente){
+  const retoCfg = RETOS[retoActual];
+  const j = crearJuego();
+  let estado = crearEstadoInterno();
+  while(j.vivo){
+    const r = paso(j, modoAgente, estado, pesos, retoCfg);
+    estado = r.estadoInterno;
+  }
+  return { score: MEDIDAS[medidaActual].calculaScore(j), supervivencia: j.tick };
+}
+function media(arr){ return arr.reduce((a,b)=>a+b,0)/arr.length; }
+function desviacion(arr){ const m=media(arr); return Math.sqrt(media(arr.map(v=>(v-m)**2))); }
+
+function runBenchmark(){
+  const btn = document.getElementById('btnBenchmark');
+  btn.disabled = true; btn.textContent = '⏳ Ejecutando 80 partidas…';
+  ocultarResultado(); detenerIntervalo();
+  setTimeout(()=>{
+    const agentes=['reflejo','modelo','objetivos','utilidad'];
+    const filas=agentes.map(a=>{
+      const resultados=[]; for(let i=0;i<20;i++) resultados.push(simularPartidaCompleta(a));
+      const scores=resultados.map(r=>r.score), supervivencias=resultados.map(r=>r.supervivencia);
+      return {agente:a,scoreProm:media(scores),scoreStd:desviacion(scores),supProm:media(supervivencias)};
+    });
+    const maxScore=Math.max(...filas.map(f=>f.scoreProm),1);
+    const nombres={reflejo:'🔴 Basado en Reflejo Simple',modelo:'🧠 Basado en Modelo',objetivos:'🎯 Basado en Metas',utilidad:'⚖️ Basado en Utilidades'};
+    const mejor=[...filas].sort((a,b)=>b.scoreProm-a.scoreProm)[0];
+    let html=`<div class="benchmark-card"><div class="benchmark-head"><h3>📊 Comparación — 20 partidas por agente</h3><span>Medida: ${MEDIDAS[medidaActual].nombre} · Reto: ${RETOS[retoActual].nombre}</span></div>`;
+    html+=`<div style="margin-bottom:16px;color:var(--text);font-size:13px;"><b>Resultado:</b> ${nombres[mejor.agente]} obtuvo el mayor puntaje promedio (${mejor.scoreProm.toFixed(1)}). Es un resultado experimental, no una garantía.</div>`;
+    filas.forEach(f=>{
+      html+=`<div class="bench-row"><div class="bench-name">${nombres[f.agente]}</div><div><div class="bar-wrap"><div class="bar" style="width:${Math.max(3,(f.scoreProm/maxScore)*100)}%"></div></div><div class="bench-tag">puntaje promedio</div></div><div class="bench-num">${f.scoreProm.toFixed(1)} ± ${f.scoreStd.toFixed(1)}</div><div class="bench-num">${f.supProm.toFixed(1)} ticks</div></div>`;
+    });
+    html+=`<div class="help-strip" style="margin-top:16px;"><b>Lectura:</b> promedio = desempeño · ± = desviación estándar · ticks = supervivencia media.</div></div>`;
+    document.getElementById('benchmark-resultados').innerHTML=html;
+    btn.disabled=false; btn.textContent='▶ Comparar agentes (20 partidas cada uno)';
+    iniciarPartida();
+  },50);
+}
+
+const MODO_INFO = {
+  manual:'Tú controlas al jugador con las flechas.',
+  reflejo:'Responde a lo que ve ahora: reglas simples como “ve botín → ve al botín”.',
+  modelo:'Recuerda lo que ya descubrió y usa esa memoria para decidir.',
+  objetivos:'Elige una meta, como sobrevivir o conseguir botín, y busca una ruta.',
+  utilidad:'Compara opciones usando valor, distancia, riesgo y exploración.'
+};
+const RETO_INFO = {
+  ninguno:'Sin reto: juega con las condiciones normales.',
+  niebla:'El agente solo puede ver a 1 celda de distancia. Sirve para probar observabilidad.',
+  premioBarato:'Hay un botín pequeño cerca y recompensas mayores lejos. Sirve para comparar decisiones.',
+  recursoDesperdiciado:'Hay recursos valiosos, pero también enemigos. Sirve para probar riesgo vs recompensa.',
+  ultimaVida:'Empiezas con 1 HP. Un error puede terminar la partida.',
+  amnesia:'El agente pierde su memoria después de cada turno. Sirve para comprobar la importancia del estado interno.'
+};
+function actualizarExplicaciones(){
+  const m=document.getElementById('selectorModo').value;
+  const r=document.getElementById('selectorReto').value;
+  document.getElementById('modoExplicacion').textContent=MODO_INFO[m];
+  document.getElementById('retoExplicacion').textContent=RETO_INFO[r];
+  const util=m==='utilidad';
+  document.getElementById('utilityControls').classList.toggle('visible',util);
+  document.getElementById('utilityOff').style.display=util?'none':'block';
+  document.getElementById('gameModeBadge').textContent=document.getElementById('selectorModo').selectedOptions[0].textContent.toUpperCase();
+  actualizarControlesTactiles();
+}
+
+// =========================================================
+// CONEXIÓN DE LA INTERFAZ
+// =========================================================
+document.getElementById('selectorModo').addEventListener('change', e=>{ modo = e.target.value; ocultarResultado(); actualizarExplicaciones(); iniciarPartida(); });
+document.getElementById('selectorReto').addEventListener('change', e=>{ retoActual = e.target.value; ocultarResultado(); actualizarExplicaciones(); iniciarPartida(); });
+document.getElementById('btnPausar').addEventListener('click', ()=>{
+  if(!juego || !juego.vivo) return;
+  pausado=!pausado;
+  actualizarBotonPausa();
+  dibujar();
+  actualizarPanel(generarPercepcion(juego, radioVision), estadoInterno, null);
+});
+document.getElementById('btnReiniciar').addEventListener('click', ()=>{ ocultarResultado(); iniciarPartida(); });
+document.getElementById('btnBenchmark').addEventListener('click', runBenchmark);
+document.getElementById('btnProfesor').addEventListener('click', ()=>{
+  profesorVisible=!profesorVisible;
+  document.getElementById('teacherPanel').classList.toggle('visible',profesorVisible);
+  document.getElementById('btnProfesor').textContent=profesorVisible?'👨‍🏫 Ocultar sustentación':'👨‍🏫 Información detallada';
+});
+document.getElementById('btnLimpiarEventos').addEventListener('click', ()=>{
+  eventos=[]; ultimoEstadoClave='';
+  document.getElementById('eventLog').innerHTML='<div class="event-item"><b>Registro:</b> limpio.</div>';
+});
+document.getElementById('btnResultado').addEventListener('click', ()=>{ ocultarResultado(); iniciarPartida(); });
+
+document.getElementById('selectorMedida').addEventListener('change', e=>{
+  medidaActual = e.target.value;
+  registrarEvento(`Cambiaste la medida a <b>${MEDIDAS[medidaActual].nombre}</b>; los pesos se reconfiguraron.`);
+  pesos = {...MEDIDAS[medidaActual].pesos};
+  ['valor','costo','riesgo','novedad'].forEach(k=>{
+    document.getElementById('peso'+cap(k)).value = pesos[k];
+    document.getElementById('lbl'+cap(k)).textContent = pesos[k];
+  });
+});
+['valor','costo','riesgo','novedad'].forEach(k=>{
+  const input = document.getElementById('peso'+cap(k));
+  input.value = pesos[k];
+  document.getElementById('lbl'+cap(k)).textContent = pesos[k];
+  input.addEventListener('input', e=>{
+    pesos[k] = Number(e.target.value);
+    document.getElementById('lbl'+cap(k)).textContent = pesos[k];
+  });
+});
+const inputRadio = document.getElementById('radioVision');
+inputRadio.value = radioVision;
+document.getElementById('lblRadio').textContent = radioVision;
+inputRadio.addEventListener('input', e=>{
+  radioVision = Number(e.target.value);
+  document.getElementById('lblRadio').textContent = radioVision;
+});
+
+actualizarExplicaciones();
+iniciarPartida();
+document.getElementById('velocidad').addEventListener('input', e=>cambiarVelocidad(e.target.value));
+</script>
+
+<script>
+function cambiarVelocidad(v) {
+  const niveles = {1: 420, 2: 300, 3: 180, 4: 110, 5: 65};
+  const nombres = {1:'Muy lenta',2:'Lenta',3:'Normal',4:'Rápida',5:'Muy rápida'};
+  TICK_MS = niveles[Number(v)] || 180;
+  const el = document.getElementById('velocidadValor');
+  const txt = document.getElementById('velocidadTexto');
+  if (el) el.textContent = Number(v) + '×';
+  if (txt) txt.textContent = nombres[Number(v)] || 'Normal';
+  // Cambia la velocidad sin reiniciar la partida ni borrar la memoria.
+  if (intervalId && juego && juego.vivo) {
+    clearInterval(intervalId);
+    intervalId = setInterval(cicloJuego, TICK_MS);
+  }
+}
+</script>
+
+
+</body></html>
